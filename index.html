@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENTROPY QUEST - The Reversible Mission</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#eff6ff;background:#081326}
+header{padding:22px 18px;text-align:center;background:linear-gradient(120deg,#102b50,#172554,#312e81)}
+h1{margin:0;color:#7dd3fc;font-size:clamp(25px,5vw,42px);letter-spacing:2px}
+header p{margin:9px 0 0;color:#cbd5e1}
+main{max-width:1000px;margin:auto;padding:18px}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.pill{background:#172b48;border:1px solid #315078;border-radius:20px;padding:9px 15px}
+button{border:0;border-radius:12px;padding:12px 17px;font-weight:bold;cursor:pointer;background:#38bdf8;color:#082039}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.panel{background:#12233d;border:1px solid #294466;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 25px #02081755}
+.scene{height:210px;position:relative;overflow:hidden;border-radius:15px;background:linear-gradient(#102b50,#1e3a5f);display:flex;align-items:center;justify-content:space-around}
+.orb{width:100px;height:100px;border-radius:50%;display:grid;place-items:center;font-size:38px;box-shadow:0 0 30px currentColor;animation:pulse 2s infinite}
+.hot{color:#fb923c;background:#7c2d12}
+.cold{color:#7dd3fc;background:#164e63}
+.arrow{font-size:35px;color:#e2e8f0;animation:move 1s infinite alternate}
+@keyframes pulse{50%{transform:scale(1.08);filter:brightness(1.3)}}
+@keyframes move{to{transform:translateX(9px)}}
+h2{color:#7dd3fc;margin-top:0}
+h3{color:#bae6fd}
+p{line-height:1.6;color:#d5e2f3}
+.small{font-size:13px;color:#9fb4ce}
+.progress{height:9px;background:#263c59;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:#38bdf8;width:0%;transition:.4s}
+.mission{display:none}
+.mission.active{display:block}
+.choice{display:block;width:100%;text-align:left;margin:9px 0;background:#1d3556;color:#eaf4ff;border:1px solid #3a567a}
+.choice.correct{background:#14532d;border:1px solid #4ade80}
+.choice.wrong{background:#7f1d1d;border:1px solid #f87171}
+input[type=range]{width:100%;accent-color:#38bdf8}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:#0b1a30;border-radius:12px;padding:13px;text-align:center}
+.stat strong{display:block;color:#7dd3fc;font-size:21px;margin-top:6px}
+.feedback{padding:12px;border-radius:10px;background:#0b1a30;margin-top:12px;min-height:45px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+footer{text-align:center;padding:25px;color:#7891ad;font-size:12px}
+@media(max-width:560px){.scene{height:160px}.orb{width:75px;height:75px;font-size:28px}.statgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>⚛ ENTROPY QUEST</h1>
+<p>THE REVERSIBLE MISSION • Thermodynamics Adventure</p>
+</header>
+<main>
+<div class="top">
+ <div class="pill">⭐ Skor: <b id="score">0</b></div>
+ <div class="pill">🧪 Misi: <b id="missionNo">1 / 3</b></div>
+ <button id="soundBtn" onclick="toggleSound()">🔊 Suara ON</button>
+</div>
+<div class="progress"><div id="bar"></div></div>
+
+<section class="panel" id="intro">
+<h2>🚀 Selamat datang, Thermo Explorer!</h2>
+<p>Laboratorium termodinamika mengalami gangguan. Kamu harus menyelesaikan tiga misi untuk mengembalikan sistem ke keadaan awal melalui proses reversibel.</p>
+<div class="scene">
+ <div class="orb hot">🔥</div>
+ <div class="arrow">⇄</div>
+ <div class="orb cold">❄️</div>
+</div>
+<p><b>Tujuan utama:</b> buktikan bahwa pada proses reversibel, perubahan entropi total sistem dan lingkungan sama dengan nol.</p>
+<button onclick="startGame()">MULAI PETUALANGAN →</button>
+</section>
+
+<section class="panel mission" id="m1">
+<h2>MISSION 1 — The Heat Transfer 🔥</h2>
+<div class="scene">
+ <div class="orb hot">🔥</div><div class="arrow">→</div><div class="orb cold">❄️</div>
+</div>
+<p>Sebuah benda panas bersentuhan dengan benda dingin. Ke arah manakah kalor secara spontan berpindah?</p>
+<button class="choice" onclick="answer(1,0)">A. Dari benda dingin ke benda panas</button>
+<button class="choice" onclick="answer(1,1)">B. Dari benda panas ke benda dingin</button>
+<button class="choice" onclick="answer(1,0)">C. Tidak terjadi perpindahan kalor</button>
+<div class="feedback" id="fb1">Pilih jawaban yang tepat untuk melanjutkan.</div>
+<button id="next1" disabled onclick="goMission(2)">Lanjut ke Misi 2 →</button>
+</section>
+
+<section class="panel mission" id="m2">
+<h2>MISSION 2 — The Tiny Temperature Difference 🌡️</h2>
+<p>Dalam perpindahan kalor reversibel, perbedaan suhu antara dua bagian dibuat sangat kecil (mendekati nol), sehingga proses berlangsung melalui keadaan kesetimbangan yang hampir kontinu.</p>
+<div class="statgrid">
+ <div class="stat">Suhu sumber panas<strong id="hotT">300 K</strong></div>
+ <div class="stat">Suhu penerima<strong id="coldT">280 K</strong></div>
+ <div class="stat">Selisih suhu<strong id="diffT">20 K</strong></div>
+</div>
+<label for="tempSlider">Atur suhu penerima kalor: <b id="sliderVal">280 K</b></label>
+<input id="tempSlider" type="range" min="280" max="300" value="280" oninput="updateTemp()">
+<p class="small">Geser pengatur hingga perbedaan suhu mendekati nol, tetapi suhu penerima tidak melebihi suhu sumber.</p>
+<div class="feedback" id="fb2">Petunjuk: semakin kecil perbedaan suhu, semakin mendekati kondisi reversibel untuk perpindahan kalor.</div>
+<button onclick="checkTemp()">UJI KONDISI REVERSIBEL</button>
+<button id="next2" disabled onclick="goMission(3)">Lanjut ke Misi 3 →</button>
+</section>
+
+<section class="panel mission" id="m3">
+<h2>MISSION 3 — Entropy Balance 🧮</h2>
+<p>Sistem menerima kalor sebesar <b>600 J</b> secara reversibel pada suhu tetap <b>300 K</b>. Hitung perubahan entropi sistem dan lingkungan.</p>
+<div class="statgrid">
+ <div class="stat">Kalor (Q)<strong>600 J</strong></div>
+ <div class="stat">Suhu (T)<strong>300 K</strong></div>
+ <div class="stat">Q / T<strong>2 J/K</strong></div>
+</div>
+<p>Rumus yang digunakan:</p>
+<p><b>ΔS sistem = Q / T</b></p>
+<p><b>ΔS lingkungan = −Q / T</b></p>
+<p><b>ΔS total = ΔS sistem + ΔS lingkungan</b></p>
+<p>Manakah hasil yang benar?</p>
+<button class="choice" onclick="answer(3,0)">A. ΔS total = +2 J/K</button>
+<button class="choice" onclick="answer(3,1)">B. ΔS total = 0 J/K</button>
+<button class="choice" onclick="answer(3,0)">C. ΔS total = −2 J/K</button>
+<div class="feedback" id="fb3">Pilih jawaban yang tepat.</div>
+<button id="finish" disabled onclick="completeGame()">SELESAIKAN MISI 🏆</button>
+</section>
+
+<section class="panel" id="ending" style="display:none">
+<h2>🏆 MISSION COMPLETE!</h2>
+<div class="scene"><div style="font-size:65px">🌌✨🏆</div></div>
+<h3>Kamu berhasil memulihkan laboratorium!</h3>
+<p>Pada proses reversibel, perubahan entropi sistem dan lingkungan saling meniadakan. Dengan demikian:</p>
+<div class="statgrid">
+ <div class="stat">ΔS sistem<strong>+2 J/K</strong></div>
+ <div class="stat">ΔS lingkungan<strong>−2 J/K</strong></div>
+ <div class="stat">ΔS total<strong>0 J/K</strong></div>
+</div>
+<p><b>Kesimpulan:</b> Untuk proses reversibel, perubahan entropi total alam semesta adalah nol. Pada proses ireversibel, perubahan entropi total alam semesta bernilai positif.</p>
+<h2>⭐ Skor akhir: <span id="finalScore">0</span></h2>
+<button onclick="location.reload()">↻ MAIN LAGI</button>
+</section>
+</main>
+<footer>ENTROPY QUEST • Educational Game • Thermodynamics</footer>
+<script>
+let score=0, current=0, sound=true, audio;
+function tone(freq=500,duration=.12){
+ if(!sound)return;
+ try{
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+  let osc=audio.createOscillator(),gain=audio.createGain();
+  osc.frequency.value=freq;osc.type="sine";
+  gain.gain.setValueAtTime(.08,audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.start();osc.stop(audio.currentTime+duration);
+ }catch(e){}
+}
+function toggleSound(){
+ sound=!sound;
+ document.getElementById("soundBtn").textContent=sound?"🔊 Suara ON":"🔇 Suara OFF";
+ if(sound)tone(650);
+}
+function updateScore(points){
+ score+=points;
+ document.getElementById("score").textContent=score;
+}
+function startGame(){
+ document.getElementById("intro").style.display="none";
+ goMission(1);
+ tone(650);
+}
+function goMission(n){
+ current=n;
+ document.querySelectorAll(".mission").forEach(x=>x.classList.remove("active"));
+ document.getElementById("m"+n).classList.add("active");
+ document.getElementById("missionNo").textContent=n+" / 3";
+ document.getElementById("bar").style.width=((n-1)/3*100)+"%";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function answer(m,choice){
+ let correct=(m===1?choice===1:choice===1);
+ let buttons=document.querySelectorAll("#m"+m+" .choice");
+ buttons.forEach(b=>b.disabled=true);
+ if(correct){
+  updateScore(100);tone(750);
+  document.getElementById("fb"+m).textContent=m===1?
+  "✅ Benar! Kalor secara spontan berpindah dari suhu tinggi ke suhu rendah.":
+  "✅ Tepat! ΔS sistem = +2 J/K dan ΔS lingkungan = −2 J/K, sehingga ΔS total = 0 J/K.";
+  buttons[choice===1?1:0].classList.add("correct");
+ }else{
+  tone(180);
+  document.getElementById("fb"+m).textContent="❌ Belum tepat. Ingat kembali konsep perpindahan kalor dan keseimbangan entropi.";
+  buttons[choice].classList.add("wrong");
+  buttons[m===1?1:1].classList.add("correct");
+ }
+ if(m===1)document.getElementById("next1").disabled=false;
+ if(m===3)document.getElementById("finish").disabled=false;
+}
+function updateTemp(){
+ let v=Number(document.getElementById("tempSlider").value);
+ document.getElementById("sliderVal").textContent=v+" K";
+ document.getElementById("coldT").textContent=v+" K";
+ document.getElementById("diffT").textContent=(300-v)+" K";
+}
+function checkTemp(){
+ let v=Number(document.getElementById("tempSlider").value);
+ if(v>=299){
+  document.getElementById("fb2").textContent="✅ Hebat! Selisih suhu hanya "+(300-v)+" K. Ini mendekati kondisi perpindahan kalor reversibel.";
+  updateScore(100);tone(800);
+  document.getElementById("next2").disabled=false;
+ }else{
+  document.getElementById("fb2").textContent="Belum cukup dekat. Coba naikkan suhu penerima hingga 299 K atau 300 K.";
+  tone(200);
+ }
+}
+function completeGame(){
+ updateScore(100);
+ document.querySelectorAll(".mission").forEach(x=>x.classList.remove("active"));
+ document.getElementById("ending").style.display="block";
+ document.getElementById("finalScore").textContent=score;
+ document.getElementById("bar").style.width="100%";
+ document.getElementById("missionNo").textContent="Selesai!";
+ tone(900,.3);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
